@@ -1,20 +1,34 @@
 require("config.pack").add("neovim/nvim-lspconfig")
 
+local function find_oxlint(dir)
+	local modules = vim.fs.find(function(name, path)
+		return name == "node_modules" and vim.fn.executable(vim.fs.joinpath(path, name, ".bin/oxlint")) == 1
+	end, { path = dir, upward = true })[1]
+	if modules then
+		return vim.fs.joinpath(modules, ".bin/oxlint"), vim.fs.dirname(modules)
+	end
+end
+
 local servers = {
 	cssls = {},
 	gopls = {},
 	oxlint = {
 		filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact" },
 		root_dir = function(bufnr, on_dir)
-			for dir in vim.fs.parents(vim.api.nvim_buf_get_name(bufnr)) do
-				if vim.fn.executable(vim.fs.joinpath(dir, "node_modules/.bin/oxlint")) == 1 then
-					on_dir(dir)
-					return
-				end
+			local dir = vim.fs.dirname(vim.api.nvim_buf_get_name(bufnr))
+			local _, install_dir = find_oxlint(dir)
+			if not install_dir then
+				return
 			end
+			local config = vim.fs.find(function(name)
+				return name == ".oxlintrc.json"
+					or name == ".oxlintrc.jsonc"
+					or name:match("^oxlint%.config%.[cm]?[jt]s$")
+			end, { path = dir, upward = true, stop = install_dir, type = "file" })[1]
+			on_dir(config and vim.fs.dirname(config) or install_dir)
 		end,
 		cmd = function(dispatchers, config)
-			local command = vim.fs.joinpath(config.root_dir, "node_modules/.bin/oxlint")
+			local command = assert(find_oxlint(config.root_dir), "Project-local oxlint not found")
 			return vim.lsp.rpc.start({ command, "--lsp" }, dispatchers, { cwd = config.root_dir })
 		end,
 	},
@@ -25,7 +39,7 @@ local servers = {
 			},
 		},
 	},
-	tsgo = {
+	tsc = {
 		cmd = function(dispatchers, config)
 			local cmd = "tsc"
 			if config.root_dir then
