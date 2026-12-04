@@ -1,7 +1,23 @@
 require("config.pack").add("neovim/nvim-lspconfig")
 
 local servers = {
+	cssls = {},
 	gopls = {},
+	oxlint = {
+		filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact" },
+		root_dir = function(bufnr, on_dir)
+			for dir in vim.fs.parents(vim.api.nvim_buf_get_name(bufnr)) do
+				if vim.fn.executable(vim.fs.joinpath(dir, "node_modules/.bin/oxlint")) == 1 then
+					on_dir(dir)
+					return
+				end
+			end
+		end,
+		cmd = function(dispatchers, config)
+			local command = vim.fs.joinpath(config.root_dir, "node_modules/.bin/oxlint")
+			return vim.lsp.rpc.start({ command, "--lsp" }, dispatchers, { cwd = config.root_dir })
+		end,
+	},
 	rust_analyzer = {
 		settings = {
 			["rust-analyzer"] = {

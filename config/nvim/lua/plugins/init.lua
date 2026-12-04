@@ -11,7 +11,6 @@ local plugins = {
 	"fidget",
 	"nvim-lspconfig",
 	"conform",
-	"nvim-lint",
 	"blink",
 	"supermaven",
 	"treesitter",

@@ -6,6 +6,7 @@ local treesitter = require("nvim-treesitter")
 local parsers = {
 	"bash",
 	"c",
+	"css",
 	"diff",
 	"go",
 	"gomod",
