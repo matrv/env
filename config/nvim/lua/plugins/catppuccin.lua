@@ -8,8 +8,5 @@ require("catppuccin").setup({
 			warnings = { "undercurl" },
 		},
 	},
-	integrations = {
-		noice = true,
-	},
 })
 vim.cmd.colorscheme("catppuccin")
