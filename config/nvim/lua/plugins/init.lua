@@ -12,7 +12,6 @@ local plugins = {
 	"nvim-lspconfig",
 	"conform",
 	"blink",
-	"supermaven",
 	"treesitter",
 	"undotree",
 	"grug-far",

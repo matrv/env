@@ -5,6 +5,7 @@ require("config.pack").add("saghen/blink.cmp", {
 require("blink.cmp").setup({
 	keymap = {
 		preset = "default",
+		["<Tab>"] = { "select_and_accept", "snippet_forward", "fallback" },
 	},
 	appearance = {
 		nerd_font_variant = "mono",
