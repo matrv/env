@@ -35,7 +35,7 @@ vim.diagnostic.config({
 	severity_sort = true,
 	float = { border = "none", source = "if_many" },
 	underline = { severity = { min = vim.diagnostic.severity.WARN } },
-	virtual_text = false,
+	virtual_text = true,
 	virtual_lines = false,
 	jump = {
 		on_jump = function(_, bufnr)
