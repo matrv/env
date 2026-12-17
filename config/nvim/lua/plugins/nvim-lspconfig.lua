@@ -41,13 +41,17 @@ local servers = {
 	},
 	tsc = {
 		cmd = function(dispatchers, config)
-			local cmd = "tsc"
+			local cmd
 			if config.root_dir then
-				local local_cmd = vim.fs.joinpath(config.root_dir, "node_modules/.bin/tsc")
-				if vim.fn.executable(local_cmd) == 1 then
-					cmd = local_cmd
+				for _, name in ipairs({ "tsrs", "tsc" }) do
+					local local_cmd = vim.fs.joinpath(config.root_dir, "node_modules/.bin", name)
+					if vim.fn.executable(local_cmd) == 1 then
+						cmd = local_cmd
+						break
+					end
 				end
 			end
+			cmd = cmd or (vim.fn.executable("tsrs") == 1 and "tsrs" or "tsc")
 			return vim.lsp.rpc.start({ cmd, "--lsp", "--stdio" }, dispatchers)
 		end,
 	},
